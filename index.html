@@ -95,7 +95,7 @@ function start(){
   (function chunk(){if(id!==job)return;const end=performance.now()+14;
     while(k<N){for(let m=Math.min(2000,N-k);m--;){const v=countUntilOverOne(R);total+=v;k++;hist[Math.min(11,v)]++;if(k===nextAt||k===N){pts.push([k,total/k]);nextAt=Math.max(k+1,Math.ceil(k*1.018))}}if(performance.now()>end)break}
     T=performance.now()-t0;show();if(k<N)requestAnimationFrame(chunk);else finish()})()}
-function finish(){job++;$('go').textContent='실험하기';$('pr').value=k/N}
+function finish(){job++;$('go').textContent='실험하기';$('pr').value=k/N;$('tm').textContent=(T/1000).toFixed(1)+'초'+(k<N?'에서 멈춤':'')}
 function show(){
   const a=total/k,s=a.toFixed(8),e=Math.E.toFixed(8);let m=0;while(m<s.length&&s[m]===e[m])m++;
   const b=document.createElement('b');b.textContent=s.slice(0,m);$('avg').replaceChildren(b,s.slice(m));

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>난수로 찾는 자연상수 e</title>
+<meta name="description" content="난수를 더해 1을 넘을 때까지 뽑은 횟수의 평균이 자연상수 e에 다가가는 모습을 보는 데모">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232a2a8f'/%3E%3Ctext x='16' y='24' font-family='Georgia,serif' font-style='italic' font-size='26' text-anchor='middle' fill='%23ffb35c'%3Ee%3C/text%3E%3C/svg%3E">
+<style>
+:root{--hero:#2a2a8f;--ink:#17164d;--mute:#5a598a;--hot:#ffb35c;--deep:#c4500f;--line:#d9d8ee;color-scheme:light;font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:#fff;color:var(--ink);word-break:keep-all}
+.w{max-width:1240px;margin:auto;padding:0 clamp(16px,3vw,36px)}
+.hero{background:var(--hero);color:#fff;padding:26px 0 20px}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px 48px;align-items:end}
+h1{margin:0;font-size:clamp(28px,3.6vw,46px);line-height:1.1;font-weight:800;letter-spacing:-.035em}.hero p{margin:10px 0 0;color:#cfcff5;max-width:36em}
+.big{font-variant-numeric:tabular-nums;font-size:clamp(38px,5.4vw,68px);font-weight:800;line-height:1;letter-spacing:-.02em;color:#a9a9e6;white-space:nowrap}.big b{color:var(--hot)}
+.sub{font-variant-numeric:tabular-nums;color:#cfcff5;margin-top:8px}.sub b{color:#fff}
+#ch{display:block;width:100%;height:clamp(240px,40vh,380px);margin-top:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:12px}
+button,input{font:inherit;font-weight:700;min-height:44px;border-radius:9px;border:0;padding:8px 16px}
+button{background:#ffffff24;color:#fff;cursor:pointer}button:hover{background:#ffffff3d}button.main{background:var(--hot);color:#2b1500}button.main:hover{background:#ffc684}
+input{background:#fff;color:var(--ink);width:150px}label span{display:block;font-size:14.5px;color:#cfcff5}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}.low :focus-visible{outline-color:var(--ink)}
+progress{flex:1 1 160px;height:10px;align-self:center;accent-color:var(--hot);min-width:120px}
+.low{display:grid;grid-template-columns:1fr 1fr;gap:36px clamp(28px,5vw,72px);padding-top:32px;padding-bottom:36px}
+h2{margin:0 0 6px;font-size:22px;letter-spacing:-.02em}.low p{margin:0 0 14px;color:var(--mute)}
+.low button{background:var(--ink);color:#fff}.low button:hover{background:#2f2d7c}
+.tube{position:relative;height:64px;margin:34px 0 12px;background:#ecebfa;border-radius:8px}
+.tube i{position:absolute;top:0;bottom:0;border-right:2px solid #fff;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px;overflow:hidden;transition:width .3s}
+.tube em{position:absolute;top:-28px;bottom:-6px;width:0;border-left:3px solid var(--ink);font-style:normal;font-weight:800;line-height:1.2}.tube em span{padding-left:6px}
+#one{font-weight:700;color:var(--ink);min-height:50px}
+.bars{display:grid;gap:8px}.bars div{display:grid;grid-template-columns:44px minmax(0,1fr) 118px;gap:10px;align-items:center;font-variant-numeric:tabular-nums}
+.bars s{position:relative;display:block;height:26px;background:#f3f2fc;border-radius:5px}.bars u{position:absolute;inset:0 auto 0 0;background:#6d6cd6;border-radius:5px}.bars q{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;background:var(--deep);quotes:none;border-radius:2px}
+.bars small{font-size:14.5px;color:var(--mute);text-align:right}
+footer{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--mute);font-size:14.5px}a{color:var(--ink);font-weight:700}
+@media(max-width:820px){.top,.low{grid-template-columns:minmax(0,1fr)}.big{margin-top:8px}}
+</style>
+</head>
+<body>
+<div class="hero"><div class="w">
+  <div class="top">
+    <div><h1>난수로 찾는 자연상수 e</h1><p>0과 1 사이의 난수를 더해 1을 넘을 때까지 몇 번 뽑았는지 셉니다. 이 횟수의 평균은 e에 다가갑니다.</p></div>
+    <div><div class="big" id="avg" aria-label="평균"></div><div class="sub" id="sub"></div></div>
+  </div>
+  <canvas id="ch" role="img" aria-label="실험 횟수에 따른 평균의 변화. 횟수가 늘수록 e에 가까워집니다."></canvas>
+  <div class="ctl">
+    <label><span>실험 횟수</span><input id="n" type="number" min="1" max="100000000" value="1000000"></label>
+    <label><span>시드</span><input id="seed" type="number" min="0" max="999999999" value="1" style="width:120px"></label>
+    <button class="main" id="go">실험하기</button><button id="re">새 시드로</button>
+    <button data-n="100">100회</button><button data-n="10000">1만 회</button><button data-n="10000000">1000만 회</button>
+    <progress id="pr" max="1" value="0" aria-label="진행률"></progress><span id="tm" class="sub" style="align-self:center;margin:0"></span>
+  </div>
+</div></div>
+<div class="w low">
+  <section><h2>한 번만 해 보기</h2><p>막대가 1을 넘는 순간 멈춥니다. 여기서는 이 횟수를 한 번의 실험으로 칩니다.</p>
+    <div class="tube" id="tube"></div><p id="one" role="status"></p><button id="draw">한 번 뽑아 보기</button></section>
+  <section><h2>몇 번 만에 1을 넘었을까</h2><p>막대는 실험 결과, 주황색 선은 이론값 (n−1)/n!입니다.</p><div class="bars" id="bars"></div></section>
+</div>
+<div class="w"><footer>그래프의 옅은 띠는 이론상 평균의 약 95%가 들어오는 범위입니다. 난수는 파이썬과 같은 방식으로 만들고, 합은 원본의 Decimal 대신 브라우저의 실수로 더합니다. 최대 1억 회까지 할 수 있습니다. <a href="https://github.com/imsang27/Monte-Carlo-e-Estimation">소스 코드 보기</a></footer></div>
+<script>
+/* 파이썬 random 모듈과 같은 난수(MT19937). 같은 시드면 원본 파이썬 코드와 같은 값이 나온다. */
+class PyRandom{
+  constructor(seed){
+    let v=BigInt(seed);if(v<0n)v=-v;
+    const key=[];do{key.push(Number(v&0xffffffffn));v>>=32n}while(v>0n);
+    const m=this.m=new Uint32Array(624);m[0]=19650218;
+    for(let i=1;i<624;i++)m[i]=Math.imul(1812433253,m[i-1]^(m[i-1]>>>30))+i;
+    let i=1,j=0;
+    for(let k=Math.max(624,key.length);k;k--){
+      m[i]=(m[i]^Math.imul(m[i-1]^(m[i-1]>>>30),1664525))+key[j]+j;
+      if(++i>623){m[0]=m[623];i=1}if(++j>=key.length)j=0}
+    for(let k=623;k;k--){m[i]=(m[i]^Math.imul(m[i-1]^(m[i-1]>>>30),1566083941))-i;if(++i>623){m[0]=m[623];i=1}}
+    m[0]=0x80000000;this.i=624}
+  u32(){
+    const m=this.m;
+    if(this.i>623){for(let k=0;k<624;k++){const y=(m[k]&0x80000000)|(m[(k+1)%624]&0x7fffffff);m[k]=m[(k+397)%624]^(y>>>1)^(y&1?0x9908b0df:0)}this.i=0}
+    let y=m[this.i++];y^=y>>>11;y^=(y<<7)&0x9d2c5680;y^=(y<<15)&0xefc60000;y^=y>>>18;return y>>>0}
+  random(){const a=this.u32()>>>5,b=this.u32()>>>6;return(a*67108864+b)/9007199254740992}
+  below(n){const k=32-Math.clz32(n);let r;do r=this.u32()>>>(32-k);while(r>=n);return r}
+  randint(a,b){return a+this.below(b-a+1)}
+  choice(s){return s[this.below(s.length)]}
+  shuffle(a){for(let i=a.length-1;i>0;i--){const j=this.below(i+1);[a[i],a[j]]=[a[j],a[i]]}}
+  weighted(w){let t=0;const c=w.map(x=>t+=x),r=this.random()*t;let i=0;while(i<w.length-1&&r>=c[i])i++;return i}
+}
+/* estimate_e_from_random_sum.py의 핵심: 0~1 난수를 더해 1을 넘을 때까지 뽑은 횟수를 센다. */
+function countUntilOverOne(R){let sum=0,n=0;while(sum<=1){sum+=R.random();n++}return n}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('ch'),c=cv.getContext('2d'),SD=Math.sqrt(3*Math.E-Math.E**2);
+let job=0,total=0,k=0,N=0,pts=[],hist=[],nextAt=1,t0=0,T=0;
+const clampI=(id,a,b)=>{const v=Math.min(b,Math.max(a,Math.floor(+$(id).value||a)));$(id).value=v;return v};
+function start(){
+  const id=++job,R=new PyRandom(clampI('seed',0,999999999));N=clampI('n',1,1e8);total=k=0;pts=[];hist=Array(12).fill(0);nextAt=1;t0=performance.now();$('go').textContent='멈추기';
+  (function chunk(){if(id!==job)return;const end=performance.now()+14;
+    while(k<N){for(let m=Math.min(2000,N-k);m--;){const v=countUntilOverOne(R);total+=v;k++;hist[Math.min(11,v)]++;if(k===nextAt||k===N){pts.push([k,total/k]);nextAt=Math.max(k+1,Math.ceil(k*1.018))}}if(performance.now()>end)break}
+    T=performance.now()-t0;show();if(k<N)requestAnimationFrame(chunk);else finish()})()}
+function finish(){job++;$('go').textContent='실험하기';$('pr').value=k/N}
+function show(){
+  const a=total/k,s=a.toFixed(8),e=Math.E.toFixed(8);let m=0;while(m<s.length&&s[m]===e[m])m++;
+  const b=document.createElement('b');b.textContent=s.slice(0,m);$('avg').replaceChildren(b,s.slice(m));
+  const d=Math.abs(a-Math.E);$('sub').textContent='';const mk=t=>{const x=document.createElement('b');x.textContent=t;return x};
+  $('sub').append(mk(k.toLocaleString()+'회'),' 평균. e = 2.71828183과의 차이 ',mk(d.toFixed(8)),' (',(d/Math.E*100).toFixed(5)+'%)');
+  $('pr').value=k/N;$('tm').textContent=(T/1000).toFixed(1)+'초'+(k<N?', 약 '+Math.max(0,T/1000*(N-k)/k).toFixed(0)+'초 남음':'');
+  chart();bars()}
+const fmt=n=>n>=1e8?n/1e8+'억':n>=1e4?(n/1e4).toLocaleString()+'만':n.toLocaleString();
+function chart(){
+  const r=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(!w)return;if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}
+  c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,w,h);c.font='13px '+getComputedStyle(document.body).fontFamily;
+  const L=46,Rr=12,B=26,top=10,lx=Math.log10(Math.max(10,N)),X=n=>L+Math.log10(n)/lx*(w-L-Rr),lo=2,hi=3.44,Y=v=>top+(hi-v)/(hi-lo)*(h-B-top);
+  c.save();c.beginPath();c.rect(L,top,w-L-Rr,h-B-top);c.clip();
+  c.beginPath();for(let i=0;i<=120;i++){const n=10**(lx*i/120);c.lineTo(X(n),Y(Math.E+1.96*SD/Math.sqrt(n)))}for(let i=120;i>=0;i--){const n=10**(lx*i/120);c.lineTo(X(n),Y(Math.E-1.96*SD/Math.sqrt(n)))}c.fillStyle='#ffffff17';c.fill();c.restore();
+  c.fillStyle='#cfcff5';c.strokeStyle='#ffffff1f';c.lineWidth=1;c.textAlign='right';c.textBaseline='middle';
+  for(const v of[2,2.25,2.5,3,3.25]){c.beginPath();c.moveTo(L,Y(v));c.lineTo(w-Rr,Y(v));c.stroke();c.fillText(v.toFixed(2),L-8,Y(v))}
+  c.textBaseline='top';for(let p=0;p<=lx+.001;p++){if(w<520&&p%2&&lx>5)continue;c.textAlign=p===0?'left':p>=lx-.01?'right':'center';c.fillText(fmt(10**p)+(p===0?'회':''),X(10**p),h-B+8)}
+  c.strokeStyle='#fff';c.setLineDash([6,5]);c.lineWidth=1.5;c.beginPath();c.moveTo(L,Y(Math.E));c.lineTo(w-Rr,Y(Math.E));c.stroke();c.setLineDash([]);
+  c.fillStyle='#fff';c.textAlign='right';c.textBaseline='middle';c.font='italic 700 19px Georgia,serif';c.fillText('e',L-10,Y(Math.E)-1);
+  c.save();c.beginPath();c.rect(L,top-6,w-L,h-B-top+12);c.clip();c.strokeStyle='#ffb35c';c.lineWidth=2.5;c.lineJoin='round';c.beginPath();for(const[n,v]of pts)c.lineTo(X(n),Y(v));c.stroke();
+  const z=pts[pts.length-1];if(z){c.fillStyle='#ffb35c';c.beginPath();c.arc(X(z[0]),Y(z[1]),5,0,7);c.fill()}c.restore()}
+let f=[1];for(let i=1;i<12;i++)f[i]=f[i-1]*i;
+$('bars').innerHTML=[2,3,4,5,6,7].map(n=>`<div><span>${n===7?'7+':n}번</span><s><u></u><q></q></s><small></small></div>`).join('');
+function bars(){[...$('bars').children].forEach((d,i)=>{const n=i+2,g=(n===7?hist.slice(7).reduce((a,b)=>a+b,0):hist[n])/k,th=n===7?1/720:(n-1)/f[n];d.querySelector('u').style.width=Math.min(100,g/.6*100)+'%';d.querySelector('q').style.left=th/.6*100+'%';d.querySelector('small').textContent=(g*100).toFixed(2)+'% / '+(th*100).toFixed(2)+'%'})}
+/* 한 번 뽑기 */
+const D=new PyRandom(Math.floor(Math.random()*1e9)),CL=['#ffb35c','#8f8ef0','#ff8d7a','#6fd0c0','#f3d25e','#c89bf0'];let timer=0,tries=0,sumT=0;
+function one(){clearTimeout(timer);const tb=$('tube'),v=[];let s=0;tb.innerHTML='<em style="left:50%"><span>1</span></em>';
+  (function add(){const x=D.random(),i=document.createElement('i');i.style.cssText=`left:${s*50}%;width:0;background:${CL[v.length%6]};color:#17164d`;tb.prepend(i);v.push(x);const w=x*50;requestAnimationFrame(()=>i.style.width=w+'%');if(w>9)i.textContent=x.toFixed(2);s+=x;
+    if(s<=1){$('one').textContent=v.length+'번 뽑아서 합이 '+s.toFixed(3)+'입니다. 아직 1을 넘지 않았습니다.';timer=setTimeout(add,520)}
+    else{tries++;sumT+=v.length;$('one').textContent=v.length+'번 만에 1을 넘었습니다. 합은 '+s.toFixed(3)+'입니다.'+(tries>1?' 직접 해 본 '+tries+'번의 평균은 '+(sumT/tries).toFixed(2)+'번입니다.':'')}})()}
+$('draw').onclick=one;$('go').onclick=()=>k<N&&$('go').textContent==='멈추기'?finish():start();$('re').onclick=()=>{$('seed').value=Math.floor(Math.random()*1e6);start()};
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{$('n').value=b.dataset.n;start()});
+new ResizeObserver(chart).observe(cv);start();one();
+}
+</script>
+</body>
+</html>

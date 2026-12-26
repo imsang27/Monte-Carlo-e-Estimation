@@ -38,7 +38,7 @@ def calculate_average_count(n, show_progress=True):
         total_counts += Decimal(count)
         
         # 진행률 표시
-        if show_progress and (i + 1) % update_interval == 0 or i + 1 == n:
+        if show_progress and ((i + 1) % update_interval == 0 or i + 1 == n):
             elapsed_time = time.time() - start_time
             progress = ((i + 1) / n) * 100
             completed = i + 1
